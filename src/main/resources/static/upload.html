@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Upload Employee CSV</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background: #f2f2f2;
+        }
+    </style>
+</head>
+<body>
+    <h2>Upload Employee CSV</h2>
+    
+    <!-- Upload form -->
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" id="file" name="file" accept=".csv" required>
+        <br><br>
+        <button type="submit">Submit</button>
+    </form>
+
+    <p id="responseMsg"></p>
+
+    <!-- View employees button -->
+    <button id="viewEmployeesBtn">View Employees</button>
+
+    <!-- Table to show employees -->
+    <div id="employeeTable"></div>
+
+    <script>
+        // Handle CSV upload
+        document.getElementById("uploadForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData();
+            formData.append("file", document.getElementById("file").files[0]);
+
+            const response = await fetch("/employees/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.text();
+            document.getElementById("responseMsg").innerText = result;
+        });
+
+        // Handle View Employees
+        document.getElementById("viewEmployeesBtn").addEventListener("click", async function () {
+            const response = await fetch("/employees");
+            const employees = await response.json();
+
+            // Always build the table with headers
+            let tableHtml = "<table><thead><tr>" +
+                "<th>ID</th><th>Name</th><th>Department</th><th>Cost</th>" +
+                "</tr></thead><tbody>";
+
+            if (employees.length === 0) {
+                // Show empty row if no data
+                tableHtml += "<tr><td colspan='4' style='text-align:center;'>No employees found</td></tr>";
+            } else {
+                employees.forEach(emp => {
+                    tableHtml += `<tr>
+                        <td>${emp.emp_id}</td>
+                        <td>${emp.emp_name}</td>
+                        <td>${emp.emp_dept}</td>
+                        <td>${emp.emp_cost}</td>
+                    </tr>`;
+                });
+            }
+
+            tableHtml += "</tbody></table>";
+
+            document.getElementById("employeeTable").innerHTML = tableHtml;
+        });
+    </script>
+</body>
+</html>
